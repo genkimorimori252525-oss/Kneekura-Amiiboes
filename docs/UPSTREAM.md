@@ -40,5 +40,11 @@
 ### pyamiibo (`v0.2`) — オプショナル外部依存として確認 (2026-12-08)
 - 出典: https://github.com/tobywf/pyamiibo (PyPI `pyamiibo==0.2`, 依存 `cryptography`)
 - ライセンス: **GPLv3**。ソースコードのコピー・同梱は行わず、ローカル `.venv` での暗号化ダンプ復号時のみ外部パッケージとしてオプショナル利用する。
-- 試験結果: `.venv` にて `dump_to_amiitools` / `amiitools_to_dump` レイアウト変換のバイト単位パリティを確認。鍵を用いた実ダンプ復号は未実施（ローカル鍵未配置）。
+- 試験結果: `.venv` にて `dump_to_amiitools` / `amiitools_to_dump` レイアウト変換のバイト単位パリティを確認。実ダンプ2個体で復号・HMAC認証に成功。
+
+### Ryubing (`v1.4.0` Stable / Windows x64) — ローカル導入・ポータブル構成確認済み (2026-12-09)
+- 出典: https://git.ryujinx.app/projects/Ryubing/releases/tag/1.4.0 (`ryujinx-1.4.0-win_x64.zip`, 公開日 2026-11-30, 37,830,677 bytes)
+- ライセンス: **MIT License** (`Copyright (c) Ryujinx Team and Contributors`、`publish/LICENSE.txt` で原文確認)。
+- 導入方針: 公開リポ外のローカル環境へポータブルモード (`Launch Mode: Portable`) で展開し、研究用初期設定（Vulkan / 解像度1倍 / AA OFF / PPTC ON / シェーダーキャッシュ ON / VSync ON / オフライン設定）を適用済み。
+- 試験結果: ローカル起動・ポータブル構成生成まで確認。実ゲーム（SSBU）およびFP 2体対戦（D0）は所有者取得の `prod.keys`・Switch FW・SSBUゲームデータ配置後に実施予定。
 

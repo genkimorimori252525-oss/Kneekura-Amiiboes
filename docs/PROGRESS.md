@@ -16,7 +16,7 @@
 | テレメトリ契約・Collector (`kneekura/telemetry.py`) | Yes | Yes | Yes | No | No | JSONL記録・SQLiteサマリー・シーケンス/フレーム欠損分離・クラッシュ時未確定判定・UID拒否を合成テスト合格 |
 | ASCII観戦レンダラー (`kneekura/ascii_viewer.py`) | Yes | Yes | Yes | No | No | ステージ/足場/崖/判定投影・表示Hz間引き・`[SYNTHETIC]`/`[LIVE]`明示を合成テスト合格 |
 | リーグ管理基盤 (`kneekura/league.py`) | Yes | Yes | Yes | No | No | 同キャラ複数個体・初期スナップショット・純正/超次元分離・合成データ公式拒否・二重計上防止・昇降格巻戻し・League比較統計 (全体/同キャラ別/Hedges' g) を合成テスト合格 |
-| Ryujinx系(Ryubing)での純正FP対戦 (D0/L2) | Yes | No | No | No | No | ローカル環境にRyubing/ゲーム本体/FW/鍵/2体目FPダンプが未配置 |
+| Ryujinx系(Ryubing)での純正FP対戦 (D0/L2) | Yes | ローカル環境構築済み | No | 起動確認のみ (ゲーム未投入) | No | Ryubing 1.4.0 (MIT) をポータブル構成・推奨初期設定・`key_retail.bin`配置済み。実対戦は所有者取得の `prod.keys`・Switch FW・SSBU本体配置後に検証 |
 | Skyline観測専用Probe (D1/D2) | Yes | No | No | No | No | D0成立および所有ゲーム版/Build ID確定後に着手 |
 | 軽量化検証 (S0〜S5) / AI Brain Map / カービィ超次元化 | Yes | No | No | No | No | 合格点A/B/C成立後に着手 |
 
@@ -30,8 +30,9 @@
   - 結合鍵 (`key_retail.bin`) と分離鍵 (`unfixed-info.bin` + `locked-secret.bin`) で抽出結果が完全一致することを確認。
   - 研究上の確認事項: SSBUアプリ領域内の未マッピング未知領域のうち、`dump[0x1A8..0x1BB]` (20B) および `dump[0x1F8..0x207]` (16B) に実データ上の非ゼロバイトが存在することを確認（将来の H2 / OBS-001 差分追跡対象）。
   - 原本保全の重要発見: SAE 1.8.0 の `VirtualAmiiboFile.__open_bin` は 532 バイト `.bin` を開くだけで元ファイルを 540 バイトに上書きするため、原本は絶対に SAE 本体で直接開かないこと。
-- **合格点 B（本物の育成済みFP 2体以上を純正物理・ルールでPC上対戦）**: **未完了（環境準備待ち）**
-  - Ryujinx系エミュレータ（初期候補: Ryubing）、所有ゲーム本体/更新データ/FW/Switch鍵、2体目のFP作業用複製がローカル未確認。
+- **合格点 B（本物の育成済みFP 2体以上を純正物理・ルールでPC上対戦）**: **未完了（Switch側データ配置待ち）**
+  - Ryubing `1.4.0`（Windows x64 Stable / MIT）をローカル環境へポータブル構成で導入・起動確認し、推奨研究初期設定（Vulkan / 解像度1倍 / AA OFF / PPTC ON / シェーダーキャッシュ ON / VSync ON）と `key_retail.bin` 配置、エミュ専用FP作業複製2体まで準備済み。
+  - 所有者取得の `prod.keys`・Switchファームウェア・SSBUゲームデータ配置後にD0実対戦テストへ進む。
 - **合格点 C（実試合フレーム状態と正しい勝敗の外部取得・簡易観戦・リーグ接続）**: **未完了（合成データ検証まで完了）**
   - Host側 Collector / ASCII観戦 / League SQLite基盤は合成データでテスト済み。実ゲームProbe未接続。
 
