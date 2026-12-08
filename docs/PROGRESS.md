@@ -12,7 +12,7 @@
 | 領域 | 設計済み | コード実装済み | 合成データテスト済み | 実データ/実ゲーム動作確認済み | 複数実験再現済み | 備考 |
 |---|---|---|---|---|---|---|
 | 原本保存・SHA256・生差分 (`archive.py`) | Yes | Yes | Yes | 一部 (2個体保全・カービィ2回一致確認済み) | No | カービィは独立2回読取のSHA-256完全一致を確認済み（別媒体バックアップのみ残課題）。代表2体目（Piranha Plant）も1回目読取をローカル保管庫へ保全・検証済み |
-| SAE 1.8.0 読取専用アダプタ (`kneekura/sae_adapter.py`) | Yes | Yes | Yes | 平文ヘッダのみ | No | 行動特性66項目の二重クロスチェック・CRC32・ImplicitSum・Ryujinx JSON・元ファイル非改変を合成テスト合格。実ダンプ復号はローカル鍵配置待ち |
+| SAE 1.8.0 読取専用アダプタ (`kneekura/sae_adapter.py`) | Yes | Yes | Yes | Yes (実ダンプ2個体復号・全検証合格) | No | 行動特性66項目の二重クロスチェック・HMAC・SSBU CRC32・Mii CRC16・SAE編集watermarkなし・結合鍵/分離鍵一致を実個体2体（Kirby / Piranha Plant）で実証完了 |
 | テレメトリ契約・Collector (`kneekura/telemetry.py`) | Yes | Yes | Yes | No | No | JSONL記録・SQLiteサマリー・シーケンス/フレーム欠損分離・クラッシュ時未確定判定・UID拒否を合成テスト合格 |
 | ASCII観戦レンダラー (`kneekura/ascii_viewer.py`) | Yes | Yes | Yes | No | No | ステージ/足場/崖/判定投影・表示Hz間引き・`[SYNTHETIC]`/`[LIVE]`明示を合成テスト合格 |
 | リーグ管理基盤 (`kneekura/league.py`) | Yes | Yes | Yes | No | No | 同キャラ複数個体・初期スナップショット・純正/超次元分離・合成データ公式拒否・二重計上防止・昇降格巻戻し・League比較統計 (全体/同キャラ別/Hedges' g) を合成テスト合格 |
@@ -24,11 +24,11 @@
 
 ## 2. 最初の合格点（A / B / C）の現在地
 
-- **合格点 A（保護されたカービィ実ダンプから正しい育成プロファイルを抽出）**: **未完了（鍵待ち）**
+- **合格点 A（保護されたカービィ実ダンプから正しい育成プロファイルを抽出）**: **達成 (2026-12-08)**
   - カービィ原本（532 bytes）の2回独立読取が完全一致（`changed_offsets: []`）することを確認し、公開リポ外のローカル保管庫へ非破壊保全済み。原本のSHA-256不変を確認。
-  - 代表2体目（League One 所属 Piranha Plant、532 bytes）もローカル保管庫へ非破壊保全し、平文ヘッダで `Piranha Plant` 一致を確認。
-  - 鍵なし平文ヘッダ検査で NTAG215 CC (`f110ffee`) およびスマブラ版 `Kirby` / `Piranha Plant` Model ID の一致を確認。
-  - 育成データ・HMAC認証・SSBU CRC32検証はローカル暗号鍵（`key_retail.bin` 160B または `unfixed-info.bin` 80B + `locked-secret.bin` 80B）未配置のため未実施。
+  - ローカル配置鍵を用い、保管庫のカービィおよび代表2体目（League One 所属 Piranha Plant）を完全読み取り専用で復号。両個体とも HMAC認証OK・SSBUゲームID (`34f80200`) 一致・SSBU CRC32一致・Mii CRC16一致・SAE編集watermarkビット=False・行動特性66項目の二重クロスチェック完全一致を確認（処理前後で保管庫ファイルのSHA-256不変）。
+  - 結合鍵 (`key_retail.bin`) と分離鍵 (`unfixed-info.bin` + `locked-secret.bin`) で抽出結果が完全一致することを確認。
+  - 研究上の確認事項: SSBUアプリ領域内の未マッピング未知領域のうち、`dump[0x1A8..0x1BB]` (20B) および `dump[0x1F8..0x207]` (16B) に実データ上の非ゼロバイトが存在することを確認（将来の H2 / OBS-001 差分追跡対象）。
   - 原本保全の重要発見: SAE 1.8.0 の `VirtualAmiiboFile.__open_bin` は 532 バイト `.bin` を開くだけで元ファイルを 540 バイトに上書きするため、原本は絶対に SAE 本体で直接開かないこと。
 - **合格点 B（本物の育成済みFP 2体以上を純正物理・ルールでPC上対戦）**: **未完了（環境準備待ち）**
   - Ryujinx系エミュレータ（初期候補: Ryubing）、所有ゲーム本体/更新データ/FW/Switch鍵、2体目のFP作業用複製がローカル未確認。
@@ -72,9 +72,8 @@
 
 | 不足物 | 用途 | 必要時期 |
 |---|---|---|
-| Amiibo retail keys (`key_retail.bin` 160B または `unfixed-info.bin` 80B + `locked-secret.bin` 80B) | カービィ・パックンフラワー実ダンプの復号・HMAC認証・SSBU CRC32検証・育成パラメータ全項目抽出 | **今すぐ（合格点A）** |
 | 別媒体バックアップ + パックンフラワー2回目別読取ダンプ | P0完全完了（物理障害対策・2体目の2回一致確認） | **直近（P0完了）** |
-| Ryubing（Ryujinx系）実行環境 + 所有者自身が取得したSSBU本体/更新データ/Switch FW/Switch鍵 | PC上での純正FP対戦（`Scan An Amiibo (From Bin)`）およびゲームBuild ID確定 | **Step C / D0（合格点B）** |
+| Ryubing（Ryujinx系）実行環境 + 所有者自身が取得したSSBU本体/更新データ/Switch FW/Switch鍵 | PC上での純正FP対戦（`Scan An Amiibo (From Bin)`）およびゲームBuild ID確定 | **最優先（Step C / D0・合格点B）** |
 | 既存約50体の所属一覧（League One / 2 / 3）および公式リーグルール希望 | 初期スナップショット登録・League One vs 2/3分析（L0〜L1） | **並行作業（L0〜L1）** |
 
 ---
