@@ -24,3 +24,21 @@
 5. Adaptive AIの学習・反応窓の実装を検証し、安定した観測環境ができてから独立設定として適用。元の純正FP学習を置き換えない。
 
 未取得の外部コードを取り込んだとは報告しない。採用時は出典・版・ライセンス・改変箇所・試験結果をこの台帳に追記する。
+
+## 採用・検証ログ
+
+### Smash Amiibo Editor (`v1.8.0`) — 確認・データ版固定済み (2026-12-08)
+- 出典: https://github.com/jozz024/smash-amiibo-editor (ローカル確認ソース `smash-amiibo-editor-1.8.0`)
+- ライセンス: MIT License (`Copyright (c) 2021 jozz024`)。`third_party/sae_1_8_0/LICENSE` に原文保持。
+- 取り込み範囲: データ定義5ファイルのみ無改変配置 (`resources/regions.json`, `resources/personality_data.json`, `resources/characters.json`, `resources/abilities.txt`, `templates/default.json`)。SHA-256は `third_party/sae_1_8_0/NOTICE.md` に記録。
+- 確認した重要挙動と対策:
+  - `utils/virtual_amiibo_file.py` (`VirtualAmiiboFile.__open_bin`) は532〜572バイト（540バイト以外）の `.bin` を開くだけで元ファイルを540バイトで直接上書き (`open(bin_location, 'wb')`) する。原本保護のためSAE本体で原本を直接開かないこと。
+  - `utils/ssbu_amiibo.py` (`SsbuAmiiboDump.unlock`) はSSBUゲームID (`34f80200`) 不一致時にメモリ内でサイレント初期化を行う。
+  - 上記を回避し、完全読み取り専用アダプタ `kneekura/sae_adapter.py` を独自実装した（ファイル書込禁止・サイレント初期化禁止・watermark解除なし・UID非出力・行動特性66項目の `regions.json` vs `dump[0x1BC:0x1F6]` ビットストリーム二重クロスチェック付き）。
+- 試験結果: 合成データにて `tests/test_sae_adapter.py` 全6テスト合格。実ダンプ復号はローカル鍵配置後に実施予定。
+
+### pyamiibo (`v0.2`) — オプショナル外部依存として確認 (2026-12-08)
+- 出典: https://github.com/tobywf/pyamiibo (PyPI `pyamiibo==0.2`, 依存 `cryptography`)
+- ライセンス: **GPLv3**。ソースコードのコピー・同梱は行わず、ローカル `.venv` での暗号化ダンプ復号時のみ外部パッケージとしてオプショナル利用する。
+- 試験結果: `.venv` にて `dump_to_amiitools` / `amiitools_to_dump` レイアウト変換のバイト単位パリティを確認。鍵を用いた実ダンプ復号は未実施（ローカル鍵未配置）。
+

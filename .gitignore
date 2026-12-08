@@ -21,3 +21,8 @@ upstream/
 __pycache__/
 *.pyc
 .venv/
+*.sqlite
+*.sqlite3
+*.db
+*.jsonl
+
