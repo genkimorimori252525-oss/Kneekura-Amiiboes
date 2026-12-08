@@ -1,0 +1,23 @@
+# Local-only data; never commit physical dumps, keys or game assets
+*.bin
+*.nfc
+*.key
+*.keys
+*.nro
+*.nsp
+*.xci
+*.prc
+*.rom
+*.zip
+*.7z
+*.rar
+vault/
+private/
+captures/
+profiles/
+experiments/
+keys/
+upstream/
+__pycache__/
+*.pyc
+.venv/
