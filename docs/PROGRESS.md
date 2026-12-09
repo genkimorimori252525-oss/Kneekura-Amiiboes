@@ -1,6 +1,6 @@
 # Kneekura-Amiiboes 開発ログ (PROGRESS)
 
-最終更新日: 2026-12-08 (JST)  
+最終更新日: 2026-12-09 (JST)  
 基準仕様コミット: `4fcb7b4096a9e135208851534e2cd4b44e86e9fc`
 
 > 本ファイルは公開リポジトリ用の進捗記録である。実物ダンプ、秘密鍵、UID、Mii、個人名、ローカル固有パス、ゲーム資産は記載しない。
@@ -16,7 +16,7 @@
 | テレメトリ契約・Collector (`kneekura/telemetry.py`) | Yes | Yes | Yes | No | No | JSONL記録・SQLiteサマリー・シーケンス/フレーム欠損分離・クラッシュ時未確定判定・UID拒否を合成テスト合格 |
 | ASCII観戦レンダラー (`kneekura/ascii_viewer.py`) | Yes | Yes | Yes | No | No | ステージ/足場/崖/判定投影・表示Hz間引き・`[SYNTHETIC]`/`[LIVE]`明示を合成テスト合格 |
 | リーグ管理基盤 (`kneekura/league.py`) | Yes | Yes | Yes | No | No | 同キャラ複数個体・初期スナップショット・純正/超次元分離・合成データ公式拒否・二重計上防止・昇降格巻戻し・League比較統計 (全体/同キャラ別/Hedges' g) を合成テスト合格 |
-| Ryujinx系(Ryubing)での純正FP対戦 (D0/L2) | Yes | ローカル環境構築済み | No | 起動確認のみ (ゲーム未投入) | No | Ryubing 1.4.0 (MIT) をポータブル構成・推奨初期設定・`key_retail.bin`配置済み。実対戦は所有者取得の `prod.keys`・Switch FW・SSBU本体配置後に検証 |
+| Ryujinx系(Ryubing)での純正FP対戦 (D0/L2) | Yes | 環境導入済み | No | No | No | Ryubing 1.4.0 (Win x64 Stable, MIT) をポータブル導入・研究用初期設定・`key_retail.bin`・作業用FP2体配置済み。`prod.keys`・FW・所有SSBUゲームデータ配置後にD0検証へ進む |
 | Skyline観測専用Probe (D1/D2) | Yes | No | No | No | No | D0成立および所有ゲーム版/Build ID確定後に着手 |
 | 軽量化検証 (S0〜S5) / AI Brain Map / カービィ超次元化 | Yes | No | No | No | No | 合格点A/B/C成立後に着手 |
 
@@ -30,9 +30,9 @@
   - 結合鍵 (`key_retail.bin`) と分離鍵 (`unfixed-info.bin` + `locked-secret.bin`) で抽出結果が完全一致することを確認。
   - 研究上の確認事項: SSBUアプリ領域内の未マッピング未知領域のうち、`dump[0x1A8..0x1BB]` (20B) および `dump[0x1F8..0x207]` (16B) に実データ上の非ゼロバイトが存在することを確認（将来の H2 / OBS-001 差分追跡対象）。
   - 原本保全の重要発見: SAE 1.8.0 の `VirtualAmiiboFile.__open_bin` は 532 バイト `.bin` を開くだけで元ファイルを 540 バイトに上書きするため、原本は絶対に SAE 本体で直接開かないこと。
-- **合格点 B（本物の育成済みFP 2体以上を純正物理・ルールでPC上対戦）**: **未完了（Switch側データ配置待ち）**
-  - Ryubing `1.4.0`（Windows x64 Stable / MIT）をローカル環境へポータブル構成で導入・起動確認し、推奨研究初期設定（Vulkan / 解像度1倍 / AA OFF / PPTC ON / シェーダーキャッシュ ON / VSync ON）と `key_retail.bin` 配置、エミュ専用FP作業複製2体まで準備済み。
-  - 所有者取得の `prod.keys`・Switchファームウェア・SSBUゲームデータ配置後にD0実対戦テストへ進む。
+- **合格点 B（本物の育成済みFP 2体以上を純正物理・ルールでPC上対戦）**: **準備進行中（D0材料待ち）**
+  - Ryubing `1.4.0`（Windows x64 Stable, ポータブル構成）、研究用初期設定（Vulkan/1倍/AA OFF/PPTC ON/シェーダーキャッシュ ON/VSync ON/オフライン）、`key_retail.bin`、エミュ実行専用FPコピー2体（Kirby / Piranha Plant）まで配置済み。
+  - 所有するSwitchから取得した `prod.keys`・Switch FW・SSBUゲームデータ（本体＋更新データ）の配置待ち。
 - **合格点 C（実試合フレーム状態と正しい勝敗の外部取得・簡易観戦・リーグ接続）**: **未完了（合成データ検証まで完了）**
   - Host側 Collector / ASCII観戦 / League SQLite基盤は合成データでテスト済み。実ゲームProbe未接続。
 
@@ -81,7 +81,7 @@
 | 不足物 | 用途 | 必要時期 |
 |---|---|---|
 | 別媒体バックアップ + パックンフラワー2回目別読取ダンプ | P0完全完了（物理障害対策・2体目の2回一致確認） | **直近（P0完了）** |
-| Ryubing（Ryujinx系）実行環境 + 所有者自身が取得したSSBU本体/更新データ/Switch FW/Switch鍵 | PC上での純正FP対戦（`Scan An Amiibo (From Bin)`）およびゲームBuild ID確定 | **最優先（Step C / D0・合格点B）** |
+| 所有するSwitchから取得した `prod.keys`・Switch FW・SSBUゲームデータ（本体＋更新データ） | Ryubing 1.4.0 でのSSBU起動・ゲームBuild ID確定・D0純正FP2体対戦検証 | **最優先（Step C / D0・合格点B）** |
 | 既存約50体の所属一覧（League One / 2 / 3）および公式リーグルール希望 | 初期スナップショット登録・League One vs 2/3分析（L0〜L1） | **並行作業（L0〜L1）** |
 
 ---
